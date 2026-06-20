@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/ARCHITECTURE.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/ARCHITECTURE.md)
 
 # Architecture Overview
 
@@ -32,6 +32,7 @@ The emulator uses both fixed and configurable regions.
 
 - `$8000-$87FF`: VIC text/color RAM
 - `$8830-$8839`: SOUND Voice 0 (10 registers)
+- `$883A`: SOUND free-running millisecond counter (low 8 bits)
 - `$8840-$884F`: VIC blitter registers
 - `$8850-$888F`: VIC sprite registers (8 × 8 bytes)
 - `$8890-$8899`: SOUND Voice 1 (10 registers)
@@ -129,7 +130,7 @@ This provides broad opcode/flag behavior validation in addition to emulator inte
 | Config          | ROM(s)                       | Description                                |
 |-----------------|------------------------------|--------------------------------------------|
 | `sbc.ini`       | `kernel.rom` + `msbasic.rom` | MS BASIC with kernel shell                 |
-| `ehbasic.ini`   | `ehbasic.rom`                | EhBASIC (Enhanced 6502 BASIC)              |
+| `ehbasic.ini`   | `kernel.rom` + `ehbasic.rom` | EhBASIC with the same kernel shell         |
 | `chess.ini`     | `chess.rom`                  | Standalone 16 KB chess ROM                 |
 | `soundtest.ini` | `soundtest.rom`              | 4-voice sound demo, pure 6502 machine code |
 

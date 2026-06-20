@@ -1,4 +1,4 @@
-﻿# 6502 SBC Emulator
+# 6502 SBC Emulator
 
 ## Main
 - [Home](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Home)
@@ -8,6 +8,10 @@
 - [MS BASIC on SBC6502](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/MS-BASIC-on-SBC6502)
 - [MS BASIC Text Converter](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/MS-BASIC-Text-Converter)
 - [VIC Graphics Test](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Graphics-Test)
+
+## FPGA
+- [FPGA Repository](https://github.com/rudolfstepan/6502-sbc-fpga)
+- [FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)
 
 ## Project
 - [Third-Party Components](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Third-Party-Components)

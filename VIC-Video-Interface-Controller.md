@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/VIC.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/VIC.md)
 
 # VIC (Video Interface Controller)
 
@@ -38,9 +38,37 @@ Text/color layout inside the 2 KB text window:
 ## Bitmap Mode
 
 - Resolution: 320×200 pixels, 1 bit per pixel
-- RAM: `$9010-$AF4F` (8000 bytes)
-- Pixel formula: `address = $9010 + Y * 40 + X / 8`, bit position = `X AND 7`
+- RAM: `$9010-$AF4F` (8000 bytes, directly accessible via PEEK/POKE)
+- Pixel formula: `address = $9010 + Y * 40 + INT(X / 8)`, bit position = `7 - (X AND 7)` (MSB-first, C64 convention)
+- Color: per-8×8 cell from color RAM at `$8400` (same as text mode), `bg[7:4] | fg[3:0]`
 - Activate: write `$01` to MODE register (`$9000`)
+- Display: 2× scaled (each bitmap pixel = 2×2 screen pixels on 640×480 VGA)
+
+### BASIC Bitmap Usage
+
+```basic
+REM Enable bitmap mode
+POKE 36864, 1
+
+REM Clear bitmap (all pixels off)
+FOR I=0 TO 7999: POKE 36880+I, 0: NEXT
+
+REM Set pixel at (X, Y)
+A=36880+Y*40+INT(X/8)
+POKE A, PEEK(A) OR 2^(7-(X AND 7))
+
+REM Clear pixel at (X, Y)
+A=36880+Y*40+INT(X/8)
+POKE A, PEEK(A) AND (255-2^(7-(X AND 7)))
+
+REM Set color for 8x8 cell at (CX, CY)
+POKE 33792+CY*40+CX, BG*16+FG
+
+REM Return to text mode
+POKE 36864, 0
+```
+
+See [examples/bitmaptest.bas](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/bitmaptest.bas) for a full demo.
 
 ---
 
@@ -267,7 +295,52 @@ The SDL backend opens a 640×400 window (2× scale) and renders VIC state at the
 
 ---
 
-## Basic Usage Examples
+## FPGA Color Support
+
+The FPGA VIC implements per-cell color attributes, stored in color RAM at `$8400-$87E7` (offset `$400` within the 2 KB VRAM window). Each byte encodes `background[7:4] | foreground[3:0]` using the 16-color C64 palette.
+
+The kernel automatically writes the current color with each character output. Color is controlled via VIC registers:
+
+| Register | Address | BASIC POKE | Description |
+|---|---|---|---|
+| TEXT_COLOR | `$9003` | `POKE 36867, fg` | Foreground color (0–15) |
+| BG_COLOR | `$9004` | `POKE 36868, bg` | Background color (0–15) |
+
+### BASIC Color Examples
+
+```basic
+REM Set green text on black background
+POKE 36867, 5
+
+REM Set white text on blue background
+POKE 36867, 1 : POKE 36868, 6
+
+REM Print colored text
+POKE 36867, 2 : PRINT "RED TEXT"
+POKE 36867, 7 : PRINT "YELLOW TEXT"
+POKE 36867, 1 : POKE 36868, 0 : REM Reset to white on black
+
+REM Direct color RAM write (cell at row 0, col 0)
+REM Color byte = bg * 16 + fg
+POKE 33792, 6*16+1 : REM White on blue for first cell
+```
+
+### Color Palette
+
+| Value | Color | Value | Color |
+|---|---|---|---|
+| 0 | Black | 8 | Orange |
+| 1 | White | 9 | Brown |
+| 2 | Red | 10 | Light red |
+| 3 | Cyan | 11 | Dark gray |
+| 4 | Purple | 12 | Gray |
+| 5 | Green | 13 | Light green |
+| 6 | Blue | 14 | Light blue |
+| 7 | Yellow | 15 | Light gray |
+
+---
+
+## Assembly Usage Examples
 
 ```asm
 ; Write 'A' to first screen cell
@@ -289,6 +362,10 @@ LDA #5  : STA $9002
 ; Set foreground color to white (1), background to blue (6)
 LDA #1  : STA $9003
 LDA #6  : STA $9004
+
+; Direct color RAM: set cell (0,0) to yellow on blue
+LDA #$67         ; bg=6 (blue), fg=7 (yellow)
+STA $8400        ; color RAM offset 0
 ```
 
 ---
