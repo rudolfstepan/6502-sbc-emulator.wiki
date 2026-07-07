@@ -1,4 +1,4 @@
-[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/THIRD_PARTY.md)
+﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/THIRD_PARTY.md)
 
 # Third-Party Components
 

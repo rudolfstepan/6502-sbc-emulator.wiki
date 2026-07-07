@@ -1,4 +1,4 @@
-# 6502 SBC Emulator
+﻿# 6502 SBC Emulator
 
 ## Main
 - [Home](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Home)
@@ -10,6 +10,8 @@
 - [VIC Graphics Test](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Graphics-Test)
 
 ## FPGA
+- [FPGA Compatibility Status](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Compatibility-Status)
+- [FPGA Software Test](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Software-Test)
 - [FPGA Repository](https://github.com/rudolfstepan/6502-sbc-fpga)
 - [FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)
 

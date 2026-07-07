@@ -1,4 +1,4 @@
-[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CHANGELOG.md)
+﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CHANGELOG.md)
 
 # Changelog
 

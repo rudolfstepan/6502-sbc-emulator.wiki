@@ -1,4 +1,4 @@
-[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CONTRIBUTING.md)
+﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CONTRIBUTING.md)
 
 # Contributing
 

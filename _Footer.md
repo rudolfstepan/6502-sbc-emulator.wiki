@@ -1,1 +1,1 @@
-Generated from [6502-sbc-emulator](https://github.com/rudolfstepan/6502-sbc-emulator) Markdown documentation. FPGA hardware track: [6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga) ([FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)).
+﻿Generated from [6502-sbc-emulator](https://github.com/rudolfstepan/6502-sbc-emulator) Markdown documentation. FPGA hardware track: [6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga) ([FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)).
