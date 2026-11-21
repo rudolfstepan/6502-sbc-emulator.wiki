@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CODE_OF_CONDUCT.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/CODE_OF_CONDUCT.md)
 
 # Code of Conduct
 

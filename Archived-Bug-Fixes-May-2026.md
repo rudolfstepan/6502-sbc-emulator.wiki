@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/archive/BUGFIXES_2026-05.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/archive/BUGFIXES_2026-05.md)
 
 # Archived Bug Fixes - MS BASIC ROM (May 2026)
 

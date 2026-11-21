@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/VIC.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/VIC.md)
 
 # VIC (Video Interface Controller)
 
@@ -32,6 +32,23 @@ Text/color layout inside the 2 KB text window:
 |---|---|---|
 | `$000-$3E7` | 1000 B | Character codes |
 | `$400-$7E7` | 1000 B | Per-cell color attributes |
+
+### Text attribute register (`$9005`)
+
+Selects how the text plane is interpreted:
+
+| Bit | Mask | Meaning |
+|---|---|---|
+| 0 | `$01` | Per-cell colour: use color RAM at `$8400` (else a single global fg/bg) |
+| 1 | `$02` | 80-column mode: 80×25 characters at `$8000` with a global fg/bg |
+| 2 | `$04` | Underline attribute (80-column mode): character **bit 7 = underline**, glyph index is the low 7 bits |
+
+The underline attribute is a lightweight "text font type": with it enabled a
+program underlines any character by setting bit 7 of its code, without needing a
+second attribute plane (which would not fit alongside 2000 char codes in the
+2 KB window).  When the bit is clear the full 8-bit character code selects the
+glyph as before, so existing 80-column software is unaffected.  MultiCalc uses
+this to underline command hot-keys the way Multiplan did.
 
 ---
 
@@ -69,6 +86,22 @@ POKE 36864, 0
 ```
 
 See [examples/bitmaptest.bas](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/bitmaptest.bas) for a full demo.
+
+---
+
+## FPGA High-Resolution Framebuffer
+
+The FPGA-compatible renderer also supports RGB framebuffer modes through the
+banked `$6000-$7FFF` window:
+
+- `$9000` bit `$20`: 640×400 RGB332, 1 byte per pixel
+- `$9000` bit `$40`: 320×200 RGB565, 2 bytes per pixel, scaled to 640×400
+- `$9006`: CPU framebuffer bank, 0–63, each bank is 8 KB
+- `$900F`: visible framebuffer page, 0 or 1
+
+Pages are bank-aligned. Page 0 uses banks 0–31 and page 1 uses banks 32–63.
+Programs can draw into the hidden page and then flip `$900F` for flicker-free
+animation.
 
 ---
 
@@ -289,9 +322,14 @@ STA $9000
 
 ## SDL Rendering
 
-The SDL backend opens a 640×400 window (2× scale) and renders VIC state at the end of each emulation batch (~10 ms at the configured CPU speed).
+The SDL backend renders to a 640×400 framebuffer. The `[video]` section of the
+active INI file sets the integer `window_scale` for the SDL window. A value of
+`1` opens a 640×400 window, and the default `2` opens a 1280×800 window. Values
+from `1` to `25` fit SDL2's initial window size limit. An invalid value emits
+a warning and uses the default. VIC state is rendered at the end of each
+emulation batch (~10 ms at the configured CPU speed).
 
-- ESC or window close exits emulation
+- Closing the window exits emulation. In SBC mode, Escape also exits.
 - Keyboard input is injected into the VIA 6522 keyboard queue
 
 ---

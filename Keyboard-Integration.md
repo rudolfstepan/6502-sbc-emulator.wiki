@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/KEYBOARD.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/KEYBOARD.md)
 
 # Keyboard Integration
 
@@ -6,6 +6,8 @@
 
 Keyboard input is routed through VIA6522 Port A and exposed to 6502 software via memory-mapped reads.
 SDL keyboard events feed an internal FIFO queue in the VIA implementation.
+The normal kernel input path does not poll the UART in parallel; UART is kept
+for explicit monitor/upload workflows.
 
 ## Hardware View
 
@@ -68,7 +70,7 @@ static inline uint8_t kb_getc_blocking(void) {
 - Pause/Break or Ctrl+C in the SDL window sends BASIC STOP (`0x03`).
 - Home moves the cursor to the top-left cell; Shift+Home or Ctrl+L clears the
   screen and homes the cursor.
-- ESC closes emulator window
+- Escape closes the emulator window in SBC mode and sends `RUN/STOP` in C64 mode.
 
 ## Related Files
 

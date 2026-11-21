@@ -1,4 +1,4 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/README_GRAPHICS.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/README_GRAPHICS.md)
 
 # VIC Graphics Test
 

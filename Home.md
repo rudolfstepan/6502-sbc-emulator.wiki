@@ -1,11 +1,14 @@
-﻿[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/README.md)
+[Source file](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/README.md)
 
 # 6502 SBC Emulator
 
 [![CI](https://github.com/rudolfstepan/6502-sbc-emulator/actions/workflows/ci.yml/badge.svg)](https://github.com/rudolfstepan/6502-sbc-emulator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/LICENSE)
 
-A C99 MOS 6502 single-board-computer emulator with SDL video/audio output, an interactive monitor, and bundled ROM workflows (MS BASIC, EhBASIC, standalone chess, and a 4-voice sound demo).
+A C99 6502 emulator with two machine profiles, **6502 SBC** and **Commodore 64 (PAL)**.
+Both use SDL2 video and audio and share an interactive machine monitor. The
+SBC profile includes MS BASIC, EhBASIC, standalone chess, and a 4-voice sound
+demo. The [C64 profile](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode) uses locally supplied Commodore ROMs.
 
 ## Highlights
 
@@ -14,9 +17,12 @@ A C99 MOS 6502 single-board-computer emulator with SDL video/audio output, an in
 - Memory-mapped VIA 6522, UART 6551, DISK MVP, VIC text/bitmap/sprite display with blitter and interrupt system
 - **4-voice sound chip** with ADSR envelopes and per-voice waveform selection (sine, square, sawtooth, triangle, noise)
 - SDL2 display and audio backend
+- **C64 mode** with PAL VIC-II raster graphics and sprites, SID audio, read-only
+  D64 loading, and an F12 menu for keyboard and joystick remapping
 - Interactive machine monitor (registers, memory dump, disassembly, stepping, breakpoints)
 - Ready-to-run configs for MS BASIC (`sbc.ini`), EhBASIC (`ehbasic.ini`), chess (`chess.ini`), and the 4-voice sound demo (`soundtest.ini`)
 - ROM build scripts for kernel, MS BASIC, EhBASIC, chess, and the soundtest ROM
+- **MultiCalc**, an 80-column Multiplan/Lotus-class spreadsheet built as a cc65 PRG for the FPGA target (`make spreadsheet`; see [docs/MULTICALC.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/MULTICALC.md))
 
 ## Quick Start
 
@@ -72,6 +78,56 @@ cd bin
 ./sbc6502 soundtest.ini
 ```
 
+### Commodore 64 (PAL)
+
+![C64 BASIC V2 at the READY prompt in the emulator](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/manual/screenshots/c64-start.png)
+
+See the [C64 mode guide](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode) for ROM setup, disk loading, and
+keyboard and joystick configuration.
+
+Place the C64 BASIC (8192 bytes), KERNAL (8192 bytes), and character generator
+ROM (4096 bytes) in `roms/c64/` as `basic.rom`, `kernal.rom`, and `chargen.rom`.
+Run `make` to stage the ROMs and `c64.ini` under `bin/`.
+On Windows, double-click `Start-C64.bat` in the project directory. It reads
+the project directory's `c64.ini` at each launch.
+From a terminal, run `sbc6502 c64.ini` while in `bin/`.
+
+The C64 profile supports BASIC, keyboard input, raster-split text and bitmap
+modes, hardware sprites, and basic SID audio. See [C64 architecture and current coverage](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview#c64-profile).
+
+Drop a 35-track `.d64` onto the C64 window to mount it read-only. In BASIC,
+enter `LOAD "$",8` and `LIST` to see its directory, or `LOAD "*",8,1` to
+load the first PRG at its saved address. Use `RUN` for a BASIC program.
+Named PRGs can be loaded with `LOAD "NAME",8`.
+
+The `[floppy]` section in `c64.ini` sets the device number (8–11) and an
+optional startup image. Paths are relative to the working directory.
+
+```ini
+[floppy]
+device = 8
+image = data/sdcard/example.d64
+```
+
+In C64 mode, Escape and Tab send `RUN/STOP`, and Page Up sends `RESTORE`.
+Close the window to exit.
+
+Press **F12** for the C64 configuration menu. Use Tab to switch pages, the
+arrow keys to navigate or change a value, and Enter to edit a value or
+capture a key or controller input. Delete restores a selected binding's
+default. **F2** saves to the active INI file. F12 closes the menu and
+discards unsaved edits.
+
+Window scale and input settings apply on save. The settings marked `*`,
+including the CPU, ROMs and floppy, apply on the next start. You can drop
+a `.d64` onto the open menu to choose a startup image.
+
+Set the C64 joystick to port 1 or 2 to enable it. The default keyboard
+joystick uses the arrow keys and Right Ctrl for fire. The first connected
+SDL joystick or gamepad also works and can be remapped on the Joystick page.
+
+### Tests
+
 Run tests:
 
 ```sh
@@ -108,6 +164,7 @@ Options:
 
 You can also drag and drop files onto the SDL display window:
 
+- `.d64` (C64 mode): mounts a 35-track disk image read-only on the configured floppy device.
 - `.prg`: loads at the two-byte PRG load address and starts execution there.
 - `.rom` / `.bin`: reloads the configured ROM window(s) and resets the CPU.
 - With `fpga.ini`, a 16 KB FPGA shadow ROM is split into `$A000-$CFFF` and `$F000-$FFFF`.
@@ -121,7 +178,8 @@ $0000-$7FFF   SRAM (configurable)
 $8000-$87FF   VIC text/color RAM (fixed)
 $8800-$880F   VIA 6522 (configurable base)
 $8810-$8813   UART 6551 (configurable base)
-$8820-$882F   DISK MVP (configurable base)
+$8820-$8823   PS/2 keyboard registers, or legacy BASIC disk when overlapped
+$8824-$882F   FPGA D64 GoDrive / SD-card disk window (`fpga.ini`)
 $8830-$8839   SOUND Voice 0 — freq / dur / vol / control / ADSR (fixed)
 $8840-$884F   VIC blitter registers (fixed)
 $8850-$888F   VIC sprite registers (fixed)
@@ -237,12 +295,18 @@ q          quit emulator
 
 ## Configuration
 
+Set `[video]` → `window_scale` in the active INI file to choose the startup
+window size. Use `1` for 640×400 or `2` for 1280×800. The default is `2`.
+
 Example (`sbc.ini` style):
 
 ```ini
 [cpu]
 speed_hz = 27000000
 debug = 0
+
+[video]
+window_scale = 2
 
 [sram]
 base = 0x0000
@@ -266,7 +330,7 @@ base = 0x8810
 mode = stdio
 
 [disk]
-base = 0x8824
+base = 0x8820
 path = data/disk
 ```
 
@@ -295,6 +359,7 @@ bin/
     chess.rom
     soundtest.rom
   data/disk/
+  data/sdcard/
   # Windows only: SDL2.dll, libwinpthread-1.dll, libgcc_s_seh-1.dll
 ```
 
@@ -310,14 +375,17 @@ make soundtest-rom          # assemble soundtest.s and stage to bin/roms/
 
 ## Documentation Index
 
+- [Commodore 64 (PAL) mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode)
+- [German user manual (PDF)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/output/pdf/6502-SBC-Emulator-Handbuch.pdf) and [editable LuaLaTeX source](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/manual/6502-SBC-Emulator-Handbuch.tex)
 - **FPGA** lives in its own repo, [rudolfstepan/6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga) (linked here as the `fpga/` submodule) — full docs in its **[Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)**
 - [docs/FPGA_COMPATIBILITY_STATUS.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Compatibility-Status) — emulator-side FPGA compatibility changes, rationale, timing, and test flow
 - [docs/software-test.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Software-Test) — generated FPGA software screenshot report
 - [fpga/docs/INDEX.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/fpga/docs/INDEX.md) — FPGA documentation index for architecture, builds, board support, and real hardware HDMI captures
 - [fpga/docs/images/README.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/fpga/docs/images/README.md) — Tang Primer 20K HDMI screenshots captured from FPGA hardware through a video grabber
 - [docs/ARCHITECTURE.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview) — system design, device map, audio model
-- [docs/VIC.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Video-Interface-Controller) — video chip registers and rendering modes
+- [docs/VIC.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Video-Interface-Controller) — video chip registers and rendering modes (incl. the 80-column underline text attribute)
 - [docs/KEYBOARD.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Keyboard-Integration) — keyboard mapping
+- [docs/MULTICALC.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/MULTICALC.md) — MultiCalc spreadsheet user manual
 - [docs/MSBASIC.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/MS-BASIC-on-SBC6502) — MS BASIC usage notes
 - [docs/BASIC_CONVERTER.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/MS-BASIC-Text-Converter) — BASIC tokenizer tool
 - [docs/THIRD_PARTY.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Third-Party-Components) — third-party components and licenses
@@ -332,9 +400,22 @@ bin/        generated runtime bundle (created by make)
 roms/       ROM binaries
 docs/       documentation
 examples/   sample code
-data/disk/  host-backed BASIC disk files
+data/disk/  host-backed fallback BASIC disk files
+data/sdcard/ virtual SD-card folder for mountable D64 images
 fpga/       FPGA implementation (git submodule → 6502-sbc-fpga)
 ```
+
+With `fpga.ini`, the FPGA ROM uses its own D64 GoDrive commands:
+
+```basic
+LOAD "!"     : REM open the on-screen D64 mount menu
+LOAD "$"     : REM print the mounted D64 directory
+LOAD "NAME"  : REM load a PRG
+```
+
+For machine-code PRGs, use the `CALL` address printed by the ROM. Sheet64 is a
+hybrid PRG: the ROM-printed `CALL 766`, `RUN`, and direct PRG execution all
+enter its loader.
 
 The `fpga/` directory is a **git submodule** pointing at
 [rudolfstepan/6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga). Its
