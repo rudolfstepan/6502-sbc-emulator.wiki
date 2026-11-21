@@ -15,4 +15,3 @@ Until a dedicated security contact is published, report issues privately to the 
 ## Security Notes
 
 This emulator is intended for development, education, and hobbyist experimentation. It is not designed as a sandbox or security boundary.
-

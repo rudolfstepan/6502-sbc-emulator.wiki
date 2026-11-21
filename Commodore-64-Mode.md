@@ -91,4 +91,3 @@ cartridges requires additional emulation support.
 
 - [German user manual (PDF)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/output/pdf/6502-SBC-Emulator-Handbuch.pdf)
 - [C64 architecture](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview#c64-profile)
-

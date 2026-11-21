@@ -178,4 +178,3 @@ This provides broad opcode/flag behavior validation in addition to emulator inte
 | `soundtest.ini` | `soundtest.rom`              | 4-voice sound demo, pure 6502 machine code |
 
 ROM helper scripts under [tools](https://github.com/rudolfstepan/6502-sbc-emulator/tree/main/tools) generate project ROMs reproducibly. The soundtest ROM is rebuilt and staged with `make soundtest-rom`; all other ROMs with `make roms`.
-

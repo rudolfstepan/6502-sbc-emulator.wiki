@@ -451,4 +451,3 @@ Defined in [src/vic.h](https://github.com/rudolfstepan/6502-sbc-emulator/blob/ma
 - `vic_sprite_reg_read` / `vic_sprite_reg_write` — sprite register bus callbacks
 - `vic_sprite_data_read` / `vic_sprite_data_write` — sprite data bus callbacks
 - `vic_increment_frame()` — call from renderer each frame to update FRAME_LO counter
-

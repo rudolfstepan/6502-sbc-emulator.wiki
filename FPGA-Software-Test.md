@@ -20,4 +20,3 @@ Generated: 2026-07-07 07:59:04
 | PASS | `D:\Development\6502-sbc-fpga\roms\6502\mandelbrot_true.bin` | `bin` | `6000` | ![mandelbrot-true](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/software-test/screenshots/mandelbrot-true.bmp) |
 | PASS | `D:\Development\6502-sbc-fpga\roms\6502\cia_test.rom` | `rom` | `120` | ![cia-test](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/software-test/screenshots/cia-test.bmp) |
 | PASS | `D:\Development\6502-sbc-fpga\roms\6502\imgdisk\img0.prg`<br>`D:\Development\6502-sbc-fpga\roms\6502\imgdisk\showimg.prg` | `prg+prg` | `120` | ![showimg-img0](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/software-test/screenshots/showimg-img0.bmp) |
-

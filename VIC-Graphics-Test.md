@@ -100,4 +100,3 @@ RUN
 - Drawing many pixels is slow (BASIC is interpreted)
 - Delay loops (`FOR W=1 TO 2000: NEXT W`) are approximate, not exact
 - For faster graphics: use assembly routines via `SYS`
-

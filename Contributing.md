@@ -54,4 +54,3 @@ When reporting an issue, include:
 - Steps to reproduce
 - Expected behavior
 - Actual behavior
-

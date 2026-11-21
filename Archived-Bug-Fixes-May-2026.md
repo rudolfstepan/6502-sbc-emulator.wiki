@@ -130,4 +130,3 @@ xxd roms/msbasic.rom | tail -1
 - FOR/NEXT-Schleifen funktionieren
 - SAVE/LOAD funktionieren (Disk MVP)
 - Zeichen korrekt dargestellt
-

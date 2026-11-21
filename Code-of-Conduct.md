@@ -29,4 +29,3 @@ Project maintainers may remove, edit, or reject comments, commits, code, issues,
 ## Reporting
 
 Please report unacceptable behavior through the contact process described in `SECURITY.md` or via the repository maintainers.
-

@@ -29,4 +29,3 @@ Recommended publication practice:
 
 - Publishing generated ROM artifacts is generally feasible when upstream attribution and license obligations are kept.
 - Verify third-party license terms before redistribution in binary form.
-

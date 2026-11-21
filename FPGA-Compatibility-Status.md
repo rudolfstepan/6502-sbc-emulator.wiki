@@ -94,4 +94,3 @@ python tools/software_screenshot_test.py --frames 120 --mandelbrot-frames 6000
 Shorter local screenshot refreshes can use a smaller Mandelbrot wait, for
 example `--mandelbrot-frames 600`, when the goal is only to refresh the
 documentation images quickly.
-

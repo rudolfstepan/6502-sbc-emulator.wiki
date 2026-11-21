@@ -432,4 +432,3 @@ git add fpga && git commit -m "fpga: bump submodule"
 ## License
 
 MIT. See [LICENSE](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/LICENSE).
-

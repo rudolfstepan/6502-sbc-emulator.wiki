@@ -158,4 +158,3 @@ All notable changes to this project will be documented in this file.
 - Added an interactive monitor/debugger with registers, disassembly, memory dump, stepping, and breakpoints.
 - Added ROM helper scripts for hello-world and echo-monitor binaries.
 - Added GitHub CI workflow, issue templates, contribution guidelines, security policy, and MIT licensing.
-

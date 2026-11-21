@@ -78,4 +78,3 @@ static inline uint8_t kb_getc_blocking(void) {
 - [src/vic_sdl.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/vic_sdl.c)
 - [examples/keyboard_io.s](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/keyboard_io.s)
 - [examples/keyboard_io.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/keyboard_io.c)
-
