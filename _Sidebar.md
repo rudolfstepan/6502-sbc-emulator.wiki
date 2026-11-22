@@ -3,6 +3,7 @@
 ## Main
 - [Home](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Home)
 - [Commodore 64 (PAL) Mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode)
+- [Apple II Plus Mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Apple-II-Plus-Mode)
 - [Architecture Overview](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview)
 - [VIC Video Interface Controller](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Video-Interface-Controller)
 - [Keyboard Integration](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Keyboard-Integration)

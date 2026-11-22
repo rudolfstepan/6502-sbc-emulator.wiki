@@ -6,13 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/LICENSE)
 
 A C99 emulator for 6502-based systems with SDL2 video and audio. It runs the
-project's **6502 SBC**, the **Commodore 64 (PAL)**, and the
-**Nintendo NES / Famicom**.
+project's **6502 SBC**, the **Commodore 64 (PAL)**, the
+**Apple II Plus**, and the **Nintendo NES / Famicom**.
 
 The SBC and [C64](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode) share the project's 6502 core and interactive
 machine monitor. The [NES / Famicom profiles](#nintendo-nes--famicom) use
 FCEUmm and support either its CPU or the project's 6502 core in 2A03 mode.
-Users supply their own original C64 and NES / Famicom ROMs.
+Original C64, Apple II Plus and NES / Famicom ROMs are local runtime files.
 
 ## Highlights
 
@@ -25,6 +25,8 @@ Users supply their own original C64 and NES / Famicom ROMs.
 - SDL2 display and audio backend
 - **C64 mode** with PAL VIC-II raster graphics and sprites, SID audio, read-only
   D64 loading, and an F12 menu for keyboard and joystick remapping
+- **[Apple II Plus mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Apple-II-Plus-Mode)** with Applesoft BASIC, 40-column text,
+  color graphics, speaker audio, and a read-only Disk II drive
 - **NES / Famicom mode** with the FCEUmm reference profile (`nes.ini`)
   and the profile using the project's CPU (`nes-sbc.ini`)
 - Interactive machine monitor (registers, memory dump, disassembly, stepping, breakpoints)
@@ -149,6 +151,27 @@ a `.d64` onto the open menu to choose a startup image.
 Set the C64 joystick to port 1 or 2 to enable it. The default keyboard
 joystick uses the arrow keys and Right Ctrl for fire. The first connected
 SDL joystick or gamepad also works and can be remapped on the Joystick page.
+
+### Apple II Plus
+
+Start from the project directory. With the three firmware ROMs in
+`roms/apple2/`, the profile opens at the Applesoft BASIC `]` prompt.
+It runs on the project's NMOS 6502 core with Apple II memory and devices,
+including the 16 KiB Language Card and the Disk II drive.
+
+```powershell
+.\bin\sbc6502.exe apple2.ini
+.\bin\sbc6502.exe apple2.ini --load ".\data\apple2\apple2plus-diagnostics.dsk"
+```
+
+On Linux, use `./bin/sbc6502 apple2.ini` with the same options.
+
+![Apple II Plus at the Applesoft BASIC prompt](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/manual/screenshots/apple2-basic.png)
+
+Use `--load` or drag a disk image onto the emulator window to boot from it.
+The drive accepts read-only 35-track `.dsk`, `.do`, `.po` and `.nib` images.
+The [test disk guide](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Apple-II-Plus-Mode#test-disks) has download sources, launch
+commands and screenshots for DOS 3.3, the diagnostics disk and two graphics demos.
 
 ### Nintendo NES / Famicom
 
@@ -466,6 +489,7 @@ make soundtest-rom          # assemble soundtest.s and stage to bin/roms/
 ## Documentation Index
 
 - [Commodore 64 (PAL) mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode)
+- [Apple II Plus mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Apple-II-Plus-Mode)
 - [German user manual (PDF)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/output/pdf/6502-SBC-Emulator-Handbuch.pdf) and [editable LuaLaTeX source](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/manual/6502-SBC-Emulator-Handbuch.tex)
 - [FPGA repository](https://github.com/rudolfstepan/6502-sbc-fpga) and [FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki) — board builds, simulation, and hardware documentation
 - [docs/FPGA_COMPATIBILITY_STATUS.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Compatibility-Status) — emulator-side FPGA compatibility changes, rationale, timing, and test flow

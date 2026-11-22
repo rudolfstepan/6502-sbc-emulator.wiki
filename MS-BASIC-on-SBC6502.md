@@ -12,7 +12,8 @@ The default setup in [sbc.ini](https://github.com/rudolfstepan/6502-sbc-emulator
 ./sbc6502 sbc.ini
 ```
 
-You should see the BASIC banner and `READY.` prompt in the SDL window.
+The SBC kernel initializes the display and starts MS BASIC. The SDL window
+shows the BASIC banner and the `OK` prompt.
 
 ## Common Commands
 
