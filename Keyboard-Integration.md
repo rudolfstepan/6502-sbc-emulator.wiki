@@ -74,7 +74,7 @@ static inline uint8_t kb_getc_blocking(void) {
 
 ## Related Files
 
-- [src/via6522.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/via6522.c)
-- [src/vic_sdl.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/vic_sdl.c)
+- [src/devices/io/via6522.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/devices/io/via6522.c)
+- [src/host/vic_sdl.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/host/vic_sdl.c)
 - [examples/keyboard_io.s](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/keyboard_io.s)
 - [examples/keyboard_io.c](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/examples/keyboard_io.c)

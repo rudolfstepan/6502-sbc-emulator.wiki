@@ -3,7 +3,7 @@
 # Commodore 64 (PAL) Mode
 
 The `c64.ini` profile runs C64 BASIC with a 6510-compatible memory map, a
-PAL VIC-II display, CIA keyboard and joystick input, and basic SID audio.
+PAL VIC-II display, CIA keyboard and joystick input, and digital 6581 SID audio.
 
 ![C64 BASIC V2 at the READY prompt](https://raw.githubusercontent.com/rudolfstepan/6502-sbc-emulator/main/docs/manual/screenshots/c64-start.png)
 

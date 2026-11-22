@@ -411,7 +411,7 @@ STA $8400        ; color RAM offset 0
 
 ## C API
 
-Defined in [src/vic.h](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/vic.h):
+Defined in [src/machines/sbc/vic.h](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/src/machines/sbc/vic.h):
 
 ### Initialization and Bus Interface
 
