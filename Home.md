@@ -15,6 +15,8 @@ demo. The [C64 profile](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/C
 - MOS 6502 CPU core (all 151 official opcodes)
 - Integrated Klaus Dormann 6502 functional CPU test in the default test pipeline
 - Memory-mapped VIA 6522, UART 6551, DISK MVP, VIC text/bitmap/sprite display with blitter and interrupt system
+- **FPGA ROM compatibility** for the SBC split-ROM layout, including the
+  fixed-point math coprocessor and the accelerated Mandelbrot demo
 - **4-voice sound chip** with ADSR envelopes and per-voice waveform selection (sine, square, sawtooth, triangle, noise)
 - SDL2 display and audio backend
 - **C64 mode** with PAL VIC-II raster graphics and sprites, SID audio, read-only
@@ -26,21 +28,16 @@ demo. The [C64 profile](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/C
 
 ## Quick Start
 
-Clone with the FPGA submodule (the `fpga/` tree lives in its own repository,
-[rudolfstepan/6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga)):
+Clone the emulator. For FPGA ROM development, check out the FPGA project next
+to it so the build can find the original ROMs:
 
 ```sh
-git clone --recurse-submodules https://github.com/rudolfstepan/6502-sbc-emulator.git
+git clone https://github.com/rudolfstepan/6502-sbc-emulator.git
+git clone https://github.com/rudolfstepan/6502-sbc-fpga.git
+cd 6502-sbc-emulator
 ```
 
-If you already cloned without `--recurse-submodules`, fetch it afterwards:
-
-```sh
-git submodule update --init
-```
-
-The emulator itself builds without the submodule; you only need it for the FPGA
-RTL, simulation, and board flows.
+The FPGA checkout is optional for the standard SBC and C64 emulator build.
 
 Build:
 
@@ -77,6 +74,26 @@ Run the 4-voice sound demo (~60 second looping ambient/arp song):
 cd bin
 ./sbc6502 soundtest.ini
 ```
+
+### Run the same ROM on the emulator and FPGA
+
+Use `fpga.ini` to run an original Tang Primer 20K SBC ROM built for the
+16 KiB split layout. The emulator reads the FPGA binary directly, maps both
+ROM windows, and starts from its reset vector.
+
+For example, with `6502-sbc-fpga` and `6502-sbc-emulator` checked out next
+to each other, run the accelerated Mandelbrot demo from the emulator folder:
+
+```powershell
+cd bin
+$rom = '..\..\6502-sbc-fpga\roms\6502\mandelbrot_copro.bin'
+.\sbc6502.exe fpga.ini --load $rom
+```
+
+The demo uses the SBC's signed fixed-point coprocessor at `$88B0-$88BF`
+and draws a 320×200 RGB332 image. Use the same `mandelbrot_copro.bin` with
+the FPGA monitor uploader. The split layout, upload command, and register
+map are documented in [FPGA compatibility](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Compatibility-Status#rom-and-prg-loading).
 
 ### Commodore 64 (PAL)
 
@@ -125,6 +142,70 @@ a `.d64` onto the open menu to choose a startup image.
 Set the C64 joystick to port 1 or 2 to enable it. The default keyboard
 joystick uses the arrow keys and Right Ctrl for fire. The first connected
 SDL joystick or gamepad also works and can be remapped on the Joystick page.
+
+### Nintendo NES / Famicom
+
+Use `nes.ini` to start the NES profile in the SDL window. Install the optional
+[FCEUmm libretro core](https://docs.libretro.com/library/fceumm/) under `bin/cores/`
+beside the executable. On Windows x64, extract `fceumm_libretro.dll` from the
+[official Windows core archive](https://buildbot.libretro.com/nightly/windows/x86_64/latest/fceumm_libretro.dll.zip).
+On Linux, use `fceumm_libretro.so` from your system or the Libretro buildbot.
+Set `[nes] core` to use a library in a different location.
+
+```powershell
+cd bin
+.\sbc6502.exe nes.ini
+.\sbc6502.exe nes.ini --load ..\nes-game.nes
+.\sbc6502.exe nes.ini --load 'USA\Contra (U).zip'
+```
+
+In the `[nes]` section of either profile, set `rom_dir = ../roms/nes` to use
+the `roms/nes/` folder under the project root when launching from `bin/`.
+Set `rom` to your default cartridge's filename or path within that folder. `--load`
+also accepts an absolute path or a file relative to the current working
+directory. Drag a cartridge or a ZIP containing one cartridge onto the
+NES window to switch games. The loader also accepts `.unf`, `.unif` and `.fds`.
+Famicom Disk System images require `disksys.rom` in `[nes] system_dir`, which
+defaults to the executable directory.
+
+Use the arrow keys for the D-pad, Z for A, X for B, Enter for Start and right
+Shift for Select. SDL game controllers work for up to two players. F5 resets
+the game, F6 changes the FDS disk side, F7 inserts or ejects an FDS disk,
+F8 inserts a Vs. System coin, and Escape closes the window. Cartridge battery
+saves use the emulator's per-user NES directory (`%APPDATA%` on Windows).
+Users supply their own original game ROMs and system firmware. Keep them in
+the local ROM collection. See [ROM and distribution requirements](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Third-Party-Components#roms-and-distribution).
+
+Run `make test-nes` with a local FCEUmm core to exercise uncompressed and ZIP
+loading, framebuffer capture, and invalid input using a generated test ROM.
+
+#### NES with the SBC CPU
+
+Build the optional adapted core with `make nes-sbc-core`. This uses Python 3,
+GNU Make and the project's C compiler. The first build fetches the pinned
+FCEUmm source archive and verifies its SHA-256. The adapted library goes in
+`bin/cores/` under its own filename. Rebuild it after changing the CPU or bus
+sources. The runtime package still supports `nes.ini` with the regular FCEUmm
+library for comparison.
+
+```powershell
+cd bin
+.\sbc6502.exe nes-sbc.ini --load ..\nes-game.nes
+.\sbc6502.exe nes-sbc.ini --load 'USA\Contra (U).zip'
+```
+
+In `nes-sbc.ini`, `[nes] cpu = sbc` selects the 2A03 variant of the project's
+6502 core and its bus for documented opcodes. FCEUmm schedules the CPU and
+peripherals, provides the NES address handlers, DMA, interrupts, PPU, APU and
+cartridge mappers, and executes undocumented or mapper-encrypted opcodes.
+The adapter is instruction-based and is still being checked for CPU/PPU
+timing compatibility. It uses a separate per-user battery-save directory
+called `NES SBC CPU` so comparisons leave the reference profile's saves intact.
+See the [NES architecture diagram](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview#nes--famicom-profiles).
+
+`make test-2a03` verifies CPU arithmetic and bus access order. With the adapted
+core built, `make test-nes-sbc` verifies cartridge loading and an indexed
+PPU-status read through the NES frontend.
 
 ### Tests
 
@@ -186,6 +267,7 @@ $8850-$888F   VIC sprite registers (fixed)
 $8890-$8899   SOUND Voice 1 (fixed)
 $889A-$88A3   SOUND Voice 2 (fixed)
 $88A4-$88AD   SOUND Voice 3 (fixed)
+$88B0-$88BF   FPGA signed fixed-point math coprocessor (fixed)
 $8900-$89FF   VIC sprite pixel data (fixed)
 $9000-$900F   VIC control registers + interrupt system (fixed)
 $9010-$AF4F   VIC bitmap RAM (fixed)
@@ -196,6 +278,7 @@ Notes:
 
 - `sbc.ini` uses two ROM windows (`kernel.rom` + `msbasic.rom`).
 - `ehbasic.ini` uses two ROM windows (`kernel.rom` + `ehbasic.rom`) for the same SBC kernel shell with EhBASIC at `$D000`.
+- The FPGA compatibility registers at `$D000`, `$D400`, and `$DC00` are mapped only where they do not overlap a configured ROM window.
 - `chess.ini` uses one 16 KB ROM at `$C000-$FFFF`.
 - `soundtest.ini` uses one 16 KB ROM at `$C000-$FFFF` that drives all four sound voices directly.
 
@@ -377,11 +460,9 @@ make soundtest-rom          # assemble soundtest.s and stage to bin/roms/
 
 - [Commodore 64 (PAL) mode](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Commodore-64-Mode)
 - [German user manual (PDF)](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/output/pdf/6502-SBC-Emulator-Handbuch.pdf) and [editable LuaLaTeX source](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/docs/manual/6502-SBC-Emulator-Handbuch.tex)
-- **FPGA** lives in its own repo, [rudolfstepan/6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga) (linked here as the `fpga/` submodule) — full docs in its **[Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki)**
+- [FPGA repository](https://github.com/rudolfstepan/6502-sbc-fpga) and [FPGA Wiki](https://github.com/rudolfstepan/6502-sbc-fpga/wiki) — board builds, simulation, and hardware documentation
 - [docs/FPGA_COMPATIBILITY_STATUS.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Compatibility-Status) — emulator-side FPGA compatibility changes, rationale, timing, and test flow
 - [docs/software-test.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/FPGA-Software-Test) — generated FPGA software screenshot report
-- [fpga/docs/INDEX.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/fpga/docs/INDEX.md) — FPGA documentation index for architecture, builds, board support, and real hardware HDMI captures
-- [fpga/docs/images/README.md](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/fpga/docs/images/README.md) — Tang Primer 20K HDMI screenshots captured from FPGA hardware through a video grabber
 - [docs/ARCHITECTURE.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Architecture-Overview) — system design, device map, audio model
 - [docs/VIC.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/VIC-Video-Interface-Controller) — video chip registers and rendering modes (incl. the 80-column underline text attribute)
 - [docs/KEYBOARD.md](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Keyboard-Integration) — keyboard mapping
@@ -402,7 +483,7 @@ docs/       documentation
 examples/   sample code
 data/disk/  host-backed fallback BASIC disk files
 data/sdcard/ virtual SD-card folder for mountable D64 images
-fpga/       FPGA implementation (git submodule → 6502-sbc-fpga)
+../6502-sbc-fpga/  sibling FPGA checkout (optional)
 ```
 
 With `fpga.ini`, the FPGA ROM uses its own D64 GoDrive commands:
@@ -417,18 +498,17 @@ For machine-code PRGs, use the `CALL` address printed by the ROM. Sheet64 is a
 hybrid PRG: the ROM-printed `CALL 766`, `RUN`, and direct PRG execution all
 enter its loader.
 
-The `fpga/` directory is a **git submodule** pointing at
-[rudolfstepan/6502-sbc-fpga](https://github.com/rudolfstepan/6502-sbc-fpga). Its
-build reuses ROMs and kernel sources from this repository (via `../roms/` and
-`../../tools/kernel/`), so run the FPGA flows with the submodule checked out
-inside this repo. To update the pinned submodule revision after pulling FPGA
-changes:
-
-```sh
-git -C fpga pull origin main
-git add fpga && git commit -m "fpga: bump submodule"
-```
-
 ## License
 
-MIT. See [LICENSE](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/LICENSE).
+The project's own source is released under the [MIT license](https://github.com/rudolfstepan/6502-sbc-emulator/blob/main/LICENSE).
+Publish self-developed ROMs only when you hold all necessary rights, including
+rights to any code, artwork or music they contain. Users provide original game
+and system ROMs locally.
+
+Redistribution of FCEUmm, including the SBC CPU build derived from it, is
+subject to its GPL terms. Provide the license, required notices and the complete
+corresponding source when publishing the adapted binary. Review the licenses
+of the exact libraries, runtime DLLs and third-party code included in each
+release and carry the applicable notices and license texts into the package.
+[FCEUmm GPL](https://github.com/libretro/libretro-fceumm/blob/master/Copying) ·
+[Third-party components and distribution](https://github.com/rudolfstepan/6502-sbc-emulator/wiki/Third-Party-Components)
